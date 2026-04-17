@@ -19,6 +19,8 @@ Capture these before changing anything:
   - Same SSH key reused across accounts
   - Global `user.email`/`user.name` used for all repos
   - HTTPS credential helper serving the wrong token
+  - Mobile apps signed into different GitHub accounts than laptop/desktop
+  - Old PAT/session cached on phone, while laptop uses a different identity
 - **Enterprise/org domain verification conflicts**
   - Domain already verified in another enterprise/org
   - SSO authorization loops due to account/enterprise mismatch
@@ -75,6 +77,7 @@ Use this playbook to map current state to target state before making account, DN
 ## Complete Inventory Template (Copy/Paste)
 
 Use this as a single source of truth to map accounts, enterprises, orgs, repos, domains, and local machine identity settings.
+Replace all ALL_CAPS placeholders (for example `YOUR_USERNAME`) with your real values.
 
 ### 1) Human accounts
 
@@ -83,7 +86,7 @@ Use this as a single source of truth to map accounts, enterprises, orgs, repos, 
 
 ## Account 1
 - Username:
-- Profile URL: https://github.com/
+- Profile URL: https://github.com/YOUR_USERNAME
 - Primary email (GitHub profile):
 - Other verified emails (work/personal):
 - 2FA enabled: yes/no
@@ -102,7 +105,7 @@ Use this as a single source of truth to map accounts, enterprises, orgs, repos, 
 
 ## Account 2
 - Username:
-- Profile URL: https://github.com/
+- Profile URL: https://github.com/YOUR_USERNAME
 - Primary email:
 - Other verified emails:
 - 2FA enabled: yes/no
@@ -127,14 +130,14 @@ Use this as a single source of truth to map accounts, enterprises, orgs, repos, 
 
 ## Enterprise 1
 - Name (in GitHub UI):
-- Enterprise URL: https://github.com/enterprises/
+- Enterprise URL: https://github.com/enterprises/YOUR_ENTERPRISE_NAME
 - Owner account (who controls it):
 - Linked organizations:
   -
   -
 - Verified domains (from enterprise settings):
   - Domain:
-  - Verification status: (pending / verified)
+  - Verification status (as shown in UI):
   - TXT record value:
 - SSO provider (if any): (Entra / Okta / custom / none)
 - Intended scope: (e.g. all Aiotize production orgs)
@@ -157,7 +160,7 @@ Use this as a single source of truth to map accounts, enterprises, orgs, repos, 
 
 ## Organization 1
 - Name (slug):
-- URL: https://github.com/
+- URL: https://github.com/YOUR_ORG_NAME
 - Owning enterprise: (name or "none")
 - Owners (human usernames):
   -
@@ -167,7 +170,7 @@ Use this as a single source of truth to map accounts, enterprises, orgs, repos, 
   - External collaborators:
 - Verified domains (org-level settings):
   - Domain:
-  - Status: (pending / verified / approved)
+  - Status (as shown in UI):
 - Website URL on profile:
 - Contact/support email on profile:
 - 2FA requirement for members: enforced? yes/no
@@ -255,9 +258,9 @@ Use this as a single source of truth to map accounts, enterprises, orgs, repos, 
 | Hostname / Path    | DNS record type | DNS target       | GitHub owner |
 |--------------------|-----------------|------------------|--------------|
 | example.com        | A or ALIAS      |                  |              |
-| www.example.com    | CNAME           | .github.io       | org/user     |
-| docs.example.com   | CNAME           | .github.io       | org/user     |
-| blog.example.com   | CNAME           | .github.io       | org/user     |
+| www.example.com    | CNAME           | OWNER.github.io  | org/user     |
+| docs.example.com   | CNAME           | OWNER.github.io  | org/user     |
+| blog.example.com   | CNAME           | OWNER.github.io  | org/user     |
 
 - Notes / conflicts:
   - (e.g. "docs.example.com is still set in old repo X; must remove")
@@ -283,10 +286,12 @@ Use this as a single source of truth to map accounts, enterprises, orgs, repos, 
 # (Add more domains as needed)
 ```
 
-### 6) Local machine config (per device)
+### 6) Local devices config (laptops/servers/phone)
 
 ```md
-# Local Machine: <hostname>
+# Local Device: <hostname-or-device-name>
+
+- Device type: (laptop / workstation / server / phone / tablet)
 
 ## Git global config
 - user.name:
@@ -315,6 +320,23 @@ Use this as a single source of truth to map accounts, enterprises, orgs, repos, 
 - Credential helper: (manager / osxkeychain / libsecret)
 - Notable entries:
   - host: github.com -> username:
+```
+
+```md
+# Phone / Mobile App Session Audit
+
+- Device name:
+- OS: (iOS / Android)
+- GitHub app logged-in username:
+- Third-party git app(s): (Working Copy / a-Shell / Termux / others)
+- Per-app logged-in username:
+- Auth type used by app: (PAT / OAuth / SSH / browser login)
+- Token label/reference:
+- Token scopes:
+- SSO authorized for required orgs? yes/no
+- Last time credentials were rotated:
+- Observed symptoms on phone:
+  - (e.g. repo missing, push denied, wrong account avatar, repeated SSO prompt)
 ```
 
 If you share one filled sample (1 account + 1 enterprise + 1 org + 1 domain), this template can be used to identify exact conflict points quickly.
