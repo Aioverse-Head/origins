@@ -71,3 +71,250 @@ Capture these before changing anything:
 - **"Domain already verified"** -> domain locked by another org/enterprise.
 
 Use this playbook to map current state to target state before making account, DNS, or Pages changes.
+
+## Complete Inventory Template (Copy/Paste)
+
+Use this as a single source of truth to map accounts, enterprises, orgs, repos, domains, and local machine identity settings.
+
+### 1) Human accounts
+
+```md
+# GitHub Human Accounts
+
+## Account 1
+- Username:
+- Profile URL: https://github.com/
+- Primary email (GitHub profile):
+- Other verified emails (work/personal):
+- 2FA enabled: yes/no
+- Login type: (password + 2FA / SSO-only / both)
+- Intended usage: (e.g. personal, OSS, experiments)
+
+### Local machine mapping
+- SSH key file: ~/.ssh/
+- SSH key fingerprint (from GitHub):
+- HTTPS auth used: (PAT / browser login / none)
+- git default identity:
+- user.name:
+- user.email:
+
+---
+
+## Account 2
+- Username:
+- Profile URL: https://github.com/
+- Primary email:
+- Other verified emails:
+- 2FA enabled: yes/no
+- Login type:
+- Intended usage:
+
+### Local machine mapping
+- SSH key file: ~/.ssh/
+- SSH key fingerprint:
+- HTTPS auth used:
+- git default identity:
+- user.name:
+- user.email:
+
+# (Add more accounts as needed)
+```
+
+### 2) Enterprises
+
+```md
+# GitHub Enterprises
+
+## Enterprise 1
+- Name (in GitHub UI):
+- Enterprise URL: https://github.com/enterprises/
+- Owner account (who controls it):
+- Linked organizations:
+  -
+  -
+- Verified domains (from enterprise settings):
+  - Domain:
+  - Verification status: (pending / verified)
+  - TXT record value:
+- SSO provider (if any): (Entra / Okta / custom / none)
+- Intended scope: (e.g. all Aiotize production orgs)
+
+## Enterprise 2
+- Name:
+- Enterprise URL:
+- Linked organizations:
+- Verified domains:
+- SSO provider:
+- Intended scope:
+
+# (Add more enterprises as needed)
+```
+
+### 3) Organizations
+
+```md
+# GitHub Organizations
+
+## Organization 1
+- Name (slug):
+- URL: https://github.com/
+- Owning enterprise: (name or "none")
+- Owners (human usernames):
+  -
+  -
+- Members (summary):
+  - Total:
+  - External collaborators:
+- Verified domains (org-level settings):
+  - Domain:
+  - Status: (pending / verified / approved)
+- Website URL on profile:
+- Contact/support email on profile:
+- 2FA requirement for members: enforced? yes/no
+- Intended role: (e.g. main Aiotize code, internal tools, client work)
+
+## Organization 2
+- Name:
+- URL:
+- Owning enterprise:
+- Owners:
+- Members:
+- Verified domains:
+- Website URL:
+- 2FA requirement:
+- Intended role:
+
+# (Add more orgs as needed)
+```
+
+### 4) Repositories
+
+```md
+# Repositories
+
+## Repo 1
+- Full name (owner/repo):
+- Owner type: (user / org)
+- Purpose: (e.g. main site, docs, infra-as-code, personal blog)
+- Visibility: (public / private / internal)
+- Default branch:
+- Protected branches:
+- Topics/tags:
+- CI/CD:
+  - GitHub Actions workflows:
+  - External CI (if any):
+
+### Access & permissions
+- Who should have write access:
+- Who should have admin access:
+- External collaborators:
+
+### GitHub Pages (if used)
+- Pages enabled: yes/no
+- Source: (branch / folder / GitHub Actions)
+- Custom domain:
+- Enforce HTTPS: yes/no
+
+### Local git mapping
+- Typical clone URL: (ssh / https)
+- Expected git identity:
+- user.name:
+- user.email:
+
+---
+
+## Repo 2
+- Full name:
+- Owner type:
+- Purpose:
+- Visibility:
+- Default branch:
+- Pages config:
+- etc.
+
+# (Add more repos as needed)
+```
+
+### 5) Domains and DNS (GitHub + Cloudflare)
+
+```md
+# Domains and DNS Mapping
+
+## Domain 1: example.com
+- Registrar:
+- DNS provider: (Cloudflare / other)
+- Intended role: (e.g. main company site + docs)
+- GitHub enterprise that owns/verified it:
+- GitHub organizations that use it:
+- TXT records related to GitHub:
+  - Name/Host:
+  - Value:
+  - Purpose: (enterprise domain verification / Pages verification)
+
+### GitHub Pages mappings for example.com
+| Hostname / Path    | DNS record type | DNS target       | GitHub owner |
+|--------------------|-----------------|------------------|--------------|
+| example.com        | A or ALIAS      |                  |              |
+| www.example.com    | CNAME           | .github.io       | org/user     |
+| docs.example.com   | CNAME           | .github.io       | org/user     |
+| blog.example.com   | CNAME           | .github.io       | org/user     |
+
+- Notes / conflicts:
+  - (e.g. "docs.example.com is still set in old repo X; must remove")
+
+---
+
+## Domain 2: otherdomain.in
+- Registrar:
+- DNS provider:
+- Intended role:
+- GitHub enterprise that owns/verified it:
+- TXT records related to GitHub:
+
+### GitHub Pages mappings for otherdomain.in
+| Hostname / Path       | DNS record type | DNS target | GitHub owner |
+|-----------------------|-----------------|------------|--------------|
+| otherdomain.in        |                 |            |              |
+| www.otherdomain.in    | CNAME           |            |              |
+| blog.otherdomain.in   | CNAME           |            |              |
+
+- Notes / conflicts:
+
+# (Add more domains as needed)
+```
+
+### 6) Local machine config (per device)
+
+```md
+# Local Machine: <hostname>
+
+## Git global config
+- user.name:
+- user.email:
+- core.sshCommand (if set):
+
+## Per-repo overrides (if any)
+- Path: ~/path/to/repo
+  - user.name:
+  - user.email:
+- Path: ~/path/to/other-repo
+  - user.name:
+  - user.email:
+
+## SSH config (~/.ssh/config)
+- Host github.com
+  - HostName: github.com
+  - User:
+  - IdentityFile:
+- Host github-aiotize
+  - HostName: github.com
+  - User: git
+  - IdentityFile: ~/.ssh/id_ed25519_aiotize
+
+## Stored HTTPS credentials
+- Credential helper: (manager / osxkeychain / libsecret)
+- Notable entries:
+  - host: github.com -> username:
+```
+
+If you share one filled sample (1 account + 1 enterprise + 1 org + 1 domain), this template can be used to identify exact conflict points quickly.
